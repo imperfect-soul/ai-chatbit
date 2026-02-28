@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Career AI Assistant</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        .mode-buttons {
+            text-align: center;
+            padding: 10px;
+            background: #111827;
+        }
+
+        .mode-buttons button {
+            margin: 5px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .mode-buttons button:hover {
+            background: #1d4ed8;
+        }
+
+        #chatbox {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 12px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: #2563eb;
+        }
+
+        .ai {
+            align-self: flex-start;
+            background: #334155;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: #1e293b;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+
+        .input-area button {
+            margin-left: 10px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: none;
+            background: #10b981;
+            color: white;
+            cursor: pointer;
+        }
+
+        #loading {
+            color: #facc15;
+            padding-left: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+<header style="display:flex;justify-content:space-between;align-items:center;padding:15px;background:#1e293b;">
+    <span>Career AI Assistant</span>
+    <button onclick="clearChat()" 
+        style="background:#ef4444;border:none;padding:6px 12px;border-radius:6px;color:white;cursor:pointer;">
+        Clear Chat
+    </button>
+</header>
+
+<div class="mode-buttons">
+    <button onclick="setMode('career', this)">Career</button>
+    <button onclick="setMode('resume', this)">Resume</button>
+    <button onclick="setMode('interview', this)">Interview</button>
+</div>
+
+<div id="chatbox"></div>
+
+<div id="loading" style="display:none;">
+    <div class="typing">
+        <span></span><span></span><span></span>
+    </div>
+</div>
+<div class="main-container">
+
+    <div class="chat-section">
+        <div id="chatbox"></div>
+        <div id="loading" style="display:none;">
+            <div class="typing">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
+<div class="roadmap-section">
+    <h3>📌 Career Roadmap</h3>
+
+    <ul id="roadmapList">
+        <li>Select a mode to generate roadmap</li>
+    </ul>
+
+    <div class="score-section">
+        <h4>📊 Readiness Score</h4>
+
+        <div class="score-bar">
+            <div id="scoreFill"></div>
+        </div>
+
+        <p id="scoreText">70%</p>
+    </div>
+      <div class="insight-section">
+        <h4>🧠 AI Career Insight</h4>
+       <div id="insightBox">
+        Select a mode to view insights.
+       </div>
+      </div>
+    </div>
+
+</div>
+<div class="suggestion-container">
+    <button onclick="useSuggestion('How can I build a career in AI?')">Career in AI</button>
+    <button onclick="useSuggestion('Improve my resume for tech jobs')">Improve Resume</button>
+    <button onclick="useSuggestion('Give me mock interview questions')">Mock Interview</button>
+</div>
+<div class="input-area">
+    <input type="text" id="userInput" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+let mode = "career";
+
+function setMode(selectedMode) {
+    mode = selectedMode;
+}
+
+document.getElementById("userInput").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+async function sendMessage() {
+    const inputField = document.getElementById("userInput");
+    const message = inputField.value.trim();
+    if (!message) return;
+
+    const chatbox = document.getElementById("chatbox");
+
+    chatbox.innerHTML += `<div class="message user">${message}</div>`;
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    inputField.value = "";
+    document.getElementById("loading").style.display = "block";
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: message, mode: mode })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("loading").style.display = "none";
+
+        chatbox.innerHTML += `<div class="message ai">${data.reply || data.error}</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+    } catch (error) {
+        document.getElementById("loading").style.display = "none";
+        chatbox.innerHTML += `<div class="message ai">Server error</div>`;
+    }
+}
+</script>
+<footer style="text-align:center;font-size:12px;opacity:0.5;padding:10px;">
+    Built by Deepsikha Padhi| Flask + AI Integration | 2026
+</footer>
+</body>
+<script src="/static/script.js"></script>
+</html>

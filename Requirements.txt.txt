@@ -1,0 +1,4 @@
+Make sure it includes:
+flask
+openai
+python-dotenv
